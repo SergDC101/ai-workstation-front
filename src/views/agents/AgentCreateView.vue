@@ -1,21 +1,27 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  NButton, NIcon, NSelect, NInput, NSlider, NInputNumber,
-  NSpace, NFormItem, NSpin, NCard, useMessage,
+  NButton, NIcon, NSelect, NInput, NSlider,
+  useMessage, NCheckbox, NSpin, NEmpty,
 } from 'naive-ui'
-import { ArrowBackOutline, ArrowForwardOutline, CheckmarkOutline } from '@vicons/ionicons5'
+import {
+  ArrowBackOutline, ArrowForwardOutline, CheckmarkOutline,
+  FolderOpenOutline,
+} from '@vicons/ionicons5'
 import { providersApi } from '@/api/providers'
+import { agentsApi } from '@/api/agents'
 import { useAgentsStore } from '@/stores/agents'
+import { useSourcesStore } from '@/stores/sources'
 import type { Provider, ModelRef } from '@/types/agent'
 
 const router = useRouter()
 const message = useMessage()
 const agentsStore = useAgentsStore()
+const sourcesStore = useSourcesStore()
 
 // ---- Состояние формы ----
-const step = ref<1 | 2 | 3>(1)
+const step = ref<1 | 2 | 3 | 4>(1)
 
 const providers = ref<Provider[]>([])
 const providersLoading = ref(false)
@@ -32,9 +38,12 @@ const form = ref({
   temperature: 0.5,
 })
 
+// Финализация (создание + привязка) идёт ТОЛЬКО на шаге 4 по кнопке «Завершить»
 const submitting = ref(false)
 
-// ---- Загрузка провайдеров при монтировании ----
+const selectedSourceIds = ref<string[]>([])
+
+// ---- Загрузка провайдеров ----
 async function loadProviders() {
   providersLoading.value = true
   try {
@@ -47,11 +56,17 @@ async function loadProviders() {
 }
 loadProviders()
 
-// ---- Селект-опции ----
+// ---- Загрузка коллекций для шага 4 ----
+onMounted(async () => {
+  if (sourcesStore.items.length === 0) {
+    await sourcesStore.fetchAll().catch(() => {})
+  }
+})
+
+// ---- Опции селектов ----
 const providerOptions = computed(() =>
   providers.value.map((p) => ({ label: p.name, value: p.uuid })),
 )
-
 const modelOptions = computed(() =>
   models.value.map((m) => ({ label: m.name, value: m.uuid })),
 )
@@ -61,14 +76,13 @@ watch(
   () => form.value.providerId,
   async (providerId, prev) => {
     if (!providerId) return
-    // Сброс модели при смене провайдера
     if (prev && providerId !== prev) form.value.modelId = null
 
     modelsLoading.value = true
     models.value = []
     try {
       const res = await providersApi.models(providerId)
-      models.value = res.chat ?? [] // только chat-модели
+      models.value = res.chat ?? []
     } catch {
       message.error('Не удалось загрузить модели')
     } finally {
@@ -77,15 +91,12 @@ watch(
   },
 )
 
-// ---- Автопереход на шаг 2 после выбора провайдера ----
 watch(
   () => form.value.providerId,
   (id) => {
     if (id && step.value === 1) step.value = 2
   },
 )
-
-// Автопереход на шаг 3 после выбора модели
 watch(
   () => form.value.modelId,
   (id) => {
@@ -93,9 +104,10 @@ watch(
   },
 )
 
-// ---- Навигация по шагам ----
+// ---- Навигация ----
 const canGoBack = computed(() => step.value > 1 && !submitting.value)
-const canSubmit = computed(() => {
+
+const canProceedStep3 = computed(() => {
   return (
     form.value.name.trim().length > 0 &&
     form.value.modelId !== null &&
@@ -104,23 +116,63 @@ const canSubmit = computed(() => {
 })
 
 function goBack() {
-  if (step.value > 1) step.value = (step.value - 1) as 1 | 2 | 3
+  if (step.value > 1) step.value = (step.value - 1) as 1 | 2 | 3 | 4
 }
 
-// ---- Отправка ----
-async function handleSubmit() {
-  if (!canSubmit.value || !form.value.modelId) return
+// ---- Шаг 3 → просто переходим на шаг 4, ничего не создаём ----
+function goToStep4() {
+  if (!canProceedStep3.value) return
+  step.value = 4
+}
+
+// ---- Шаг 4: финализация ----
+function toggleSource(uuid: string, checked: boolean) {
+  if (checked) {
+    if (!selectedSourceIds.value.includes(uuid)) selectedSourceIds.value.push(uuid)
+  } else {
+    selectedSourceIds.value = selectedSourceIds.value.filter((id) => id !== uuid)
+  }
+}
+
+/**
+ * Единая точка создания агента.
+ * 1) POST /agent/
+ * 2) если выбраны коллекции → POST /agent/source/?agent_id=...
+ * 3) редирект на /agents/:uuid
+ */
+async function handleFinish() {
+  if (!form.value.modelId) return
   submitting.value = true
   try {
-    const res = await agentsStore.create({
+    // 1. Создаём агента
+    const created = await agentsStore.create({
       name: form.value.name.trim(),
       model_id: form.value.modelId,
       system_prompt: form.value.systemPrompt.trim(),
       max_tokens: form.value.maxTokens,
       temperature: form.value.temperature,
     })
-    message.success(res.message || 'Агент успешно создан')
-    router.push(`/agents/${res.uuid}`)
+    message.success(created.message || 'Агент создан')
+
+    // 2. Привязываем коллекции (если выбраны)
+    if (selectedSourceIds.value.length > 0) {
+      try {
+        const linkRes = await agentsApi.linkSources(
+          created.uuid,
+          selectedSourceIds.value,
+        )
+        message.success(linkRes.message || 'Коллекции привязаны')
+      } catch (e: any) {
+        // Агент уже создан — не блокируем пользователя, просто предупреждаем
+        message.warning(
+          e?.response?.data?.detail ??
+            'Агент создан, но привязать коллекции не удалось',
+        )
+      }
+    }
+
+    // 3. Редирект
+    router.push(`/agents/${created.uuid}`)
   } catch (e: any) {
     message.error(e?.response?.data?.detail ?? 'Не удалось создать агента')
   } finally {
@@ -158,6 +210,10 @@ function handleCancel() {
       <div class="step__line" :class="{ 'step__line--active': step >= 3 }" />
       <div :class="['step', step >= 3 && 'step--active']">
         <span class="step__num">3</span> Настройки
+      </div>
+      <div class="step__line" :class="{ 'step__line--active': step >= 4 }" />
+      <div :class="['step', step >= 4 && 'step--active']">
+        <span class="step__num">4</span> Коллекции
       </div>
     </div>
 
@@ -237,11 +293,47 @@ function handleCancel() {
           />
         </div>
       </div>
+
+      <!-- Шаг 4: коллекции -->
+      <div v-show="step === 4" class="agent-create__step4">
+        <p class="step4-hint">
+          Агент будет создан при нажатии «Завершить». Выберите коллекции документов,
+          которые он сможет использовать. Этот шаг можно пропустить.
+        </p>
+
+        <div v-if="sourcesStore.loading" class="step4-loader">
+          <n-spin size="large" />
+        </div>
+
+        <n-empty
+          v-else-if="sourcesStore.items.length === 0"
+          description="Нет доступных коллекций"
+        />
+
+        <div v-else class="sources-list">
+          <label
+            v-for="src in sourcesStore.items"
+            :key="src.uuid"
+            class="source-row"
+            :class="{ 'source-row--selected': selectedSourceIds.includes(src.uuid) }"
+          >
+            <n-checkbox
+              :checked="selectedSourceIds.includes(src.uuid)"
+              @update:checked="(v: boolean) => toggleSource(src.uuid, v)"
+            />
+            <n-icon :size="18" color="#6366f1"><FolderOpenOutline /></n-icon>
+            <div class="source-row__meta">
+              <div class="source-row__name">{{ src.name }}</div>
+              <div class="source-row__sub">{{ src.provider }} · {{ src.model }}</div>
+            </div>
+          </label>
+        </div>
+      </div>
     </div>
 
     <!-- Футер -->
     <div class="agent-create__footer">
-      <n-button v-if="canGoBack" @click="goBack">
+      <n-button v-if="canGoBack" :disabled="submitting" @click="goBack">
         <template #icon>
           <n-icon><ArrowBackOutline /></n-icon>
         </template>
@@ -250,19 +342,34 @@ function handleCancel() {
 
       <div class="agent-create__footer-spacer" />
 
-      <n-button @click="handleCancel">Отмена</n-button>
+      <n-button :disabled="submitting" @click="handleCancel">
+        Отмена
+      </n-button>
 
+      <!-- Шаг 3 → Далее → просто шаг 4 -->
       <n-button
         v-if="step === 3"
         type="primary"
+        :disabled="!canProceedStep3"
+        @click="goToStep4"
+      >
+        Далее
+        <template #icon>
+          <n-icon><ArrowForwardOutline /></n-icon>
+        </template>
+      </n-button>
+
+      <!-- Шаг 4 → Завершить → создаём агента и привязываем коллекции -->
+      <n-button
+        v-if="step === 4"
+        type="primary"
         :loading="submitting"
-        :disabled="!canSubmit"
-        @click="handleSubmit"
+        @click="handleFinish"
       >
         <template #icon>
           <n-icon><CheckmarkOutline /></n-icon>
         </template>
-        Создать
+        Завершить
       </n-button>
     </div>
   </div>
@@ -305,6 +412,7 @@ function handleCancel() {
   font-weight: 500;
   color: #9ca3af;
   transition: color 0.2s;
+  white-space: nowrap;
 }
 
 .step--active {
@@ -336,6 +444,7 @@ function handleCancel() {
   background: #e5e7eb;
   border-radius: 1px;
   transition: background 0.2s;
+  min-width: 20px;
 }
 .step__line--active {
   background: #4f46e5;
@@ -349,6 +458,8 @@ function handleCancel() {
   flex-direction: column;
   gap: 20px;
   padding-top: 8px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .agent-create__field {
@@ -361,6 +472,76 @@ function handleCancel() {
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+/* ---- Шаг 4 ---- */
+.agent-create__step4 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.step4-hint {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.step4-loader {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.sources-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.source-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.source-row:hover {
+  border-color: #c7d2fe;
+  background: #fafaff;
+}
+
+.source-row--selected {
+  border-color: #4f46e5;
+  background: #eef2ff;
+}
+
+.source-row__meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.source-row__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.source-row__sub {
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .field-label {

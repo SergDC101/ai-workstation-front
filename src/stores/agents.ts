@@ -3,12 +3,15 @@ import { ref } from 'vue'
 import { agentsApi } from '@/api/agents'
 import type {
   Agent,
+  AgentDetail,
   AgentCreatePayload,
   AgentCreateResponse,
+  AgentUpdatePayload,
 } from '@/types/agent'
 
 export const useAgentsStore = defineStore('agents', () => {
   const items = ref<Agent[]>([])
+  const details = ref<Record<string, AgentDetail>>({})   // кэш по uuid
   const loading = ref(false)
   const error = ref<string | null>(null)
 
@@ -25,17 +28,49 @@ export const useAgentsStore = defineStore('agents', () => {
     }
   }
 
+  async function fetchDetail(uuid: string): Promise<AgentDetail> {
+    const detail = await agentsApi.get(uuid)
+    details.value[uuid] = detail
+    return detail
+  }
+
   async function create(payload: AgentCreatePayload): Promise<AgentCreateResponse> {
     const res = await agentsApi.create(payload)
-    // Перезагрузим список, чтобы получить актуальные данные с бэка
     await fetchAll().catch(() => {})
+    return res
+  }
+
+  async function update(uuid: string, payload: AgentUpdatePayload) {
+    const res = await agentsApi.update(uuid, payload)
+    // Обновляем кэш деталей
+    await fetchDetail(uuid).catch(() => {})
+    // Обновляем элемент в списке (имя могло измениться)
+    const idx = items.value.findIndex((a) => a.uuid === uuid)
+    if (idx !== -1 && details.value[uuid]) {
+      items.value[idx] = {
+        uuid,
+        name: details.value[uuid].name,
+        provider: details.value[uuid].provider,
+      }
+    }
     return res
   }
 
   async function remove(uuid: string) {
     await agentsApi.remove(uuid)
     items.value = items.value.filter((a) => a.uuid !== uuid)
+    delete details.value[uuid]
   }
 
-  return { items, loading, error, fetchAll, create, remove }
+  return {
+    items,
+    details,
+    loading,
+    error,
+    fetchAll,
+    fetchDetail,
+    create,
+    update,
+    remove,
+  }
 })
