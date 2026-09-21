@@ -71,6 +71,20 @@ const modelOptions = computed(() =>
   models.value.map((m) => ({ label: m.name, value: m.uuid })),
 )
 
+// ---- Имя выбранного провайдера (для фильтра коллекций) ----
+const selectedProviderName = computed(() => {
+  if (!form.value.providerId) return null
+  return providers.value.find((p) => p.uuid === form.value.providerId)?.name ?? null
+})
+
+// Коллекции, у которых провайдер совпадает с выбранным
+const compatibleSources = computed(() => {
+  if (!selectedProviderName.value) return []
+  return sourcesStore.items.filter(
+    (s) => s.provider === selectedProviderName.value,
+  )
+})
+
 // ---- Реакция на смену провайдера ----
 watch(
   () => form.value.providerId,
@@ -301,18 +315,26 @@ function handleCancel() {
           которые он сможет использовать. Этот шаг можно пропустить.
         </p>
 
+        <p v-if="selectedProviderName" class="step4-hint step4-hint--muted">
+          Показаны только коллекции от провайдера <b>{{ selectedProviderName }}</b>
+        </p>
+
         <div v-if="sourcesStore.loading" class="step4-loader">
           <n-spin size="large" />
         </div>
 
         <n-empty
-          v-else-if="sourcesStore.items.length === 0"
-          description="Нет доступных коллекций"
-        />
+          v-else-if="compatibleSources.length === 0"
+          description="Нет коллекций с подходящим провайдером"
+        >
+          <template #icon>
+            <n-icon><FolderOpenOutline /></n-icon>
+          </template>
+        </n-empty>
 
         <div v-else class="sources-list">
           <label
-            v-for="src in sourcesStore.items"
+            v-for="src in compatibleSources"
             :key="src.uuid"
             class="source-row"
             :class="{ 'source-row--selected': selectedSourceIds.includes(src.uuid) }"
@@ -486,6 +508,11 @@ function handleCancel() {
   font-size: 14px;
   color: #6b7280;
   line-height: 1.5;
+}
+
+.step4-hint--muted {
+  color: #9ca3af;
+  font-size: 13px;
 }
 
 .step4-loader {

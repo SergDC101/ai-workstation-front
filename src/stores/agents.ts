@@ -57,9 +57,10 @@ export const useAgentsStore = defineStore('agents', () => {
   }
 
   async function remove(uuid: string) {
-    await agentsApi.remove(uuid)
+    const res = await agentsApi.remove(uuid)
     items.value = items.value.filter((a) => a.uuid !== uuid)
     delete details.value[uuid]
+    return res
   }
 
   return {

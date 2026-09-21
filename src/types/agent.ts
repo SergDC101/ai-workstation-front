@@ -35,15 +35,21 @@ export interface AgentCreateResponse {
   uuid: string
 }
 
-// ---- Детальная агента (GET /agent/:uuid) ----
+// Обновляем AgentDetail — теперь с sources
+export interface AgentSourceRef {
+  uuid: string
+  name: string
+}
+
 export interface AgentDetail {
   uuid: string
   name: string
-  provider: string       // имя провайдера (строка)
-  model: string          // имя модели (строка)
+  provider: string
+  model: string
   system_prompt: string
   max_tokens: number
   temperature: number
+  sources: AgentSourceRef[]   // ⬅ новое
 }
 
 // ---- Обновление (PATCH /agent/:uuid) ----
@@ -56,6 +62,12 @@ export interface AgentUpdatePayload {
 }
 
 export interface AgentUpdateResponse {
+  status: string
+  message: string
+  uuid: string
+}
+
+export interface AgentDeleteResponse {
   status: string
   message: string
   uuid: string
