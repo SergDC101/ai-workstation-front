@@ -28,10 +28,10 @@ const router = createRouter({
           name: 'agent-detail',
           component: () => import('@/views/agents/AgentDetailView.vue'),
         },
-        {
+         {
           path: 'permissions',
           name: 'permissions',
-          component: () => import('@/views/permissions/PermissionsListView.vue'),
+          component: () => import('@/views/permissions/PermissionListView.vue'),
         },
         {
           path: 'sources',
@@ -48,6 +48,7 @@ const router = createRouter({
           name: 'document-detail',
           component: () => import('@/views/documents/DocumentDetailView.vue'),
         },
+       
       ],
     },
   ],
