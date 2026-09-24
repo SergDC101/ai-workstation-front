@@ -48,7 +48,16 @@ const router = createRouter({
           name: 'document-detail',
           component: () => import('@/views/documents/DocumentDetailView.vue'),
         },
-       
+        {
+          path: 'mcp',
+          name: 'mcp',
+          component: () => import('@/views/mcp/McpListView.vue'),
+        },
+        {
+          path: 'mcp/:uuid',
+          name: 'mcp-detail',
+          component: () => import('@/views/mcp/McpDetailView.vue'),
+        },
       ],
     },
   ],

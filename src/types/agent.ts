@@ -41,6 +41,11 @@ export interface AgentSourceRef {
   name: string
 }
 
+export interface AgentMcpRef {
+  uuid: string
+  name: string
+}
+
 export interface AgentDetail {
   uuid: string
   name: string
@@ -49,7 +54,8 @@ export interface AgentDetail {
   system_prompt: string
   max_tokens: number
   temperature: number
-  sources: AgentSourceRef[]   // ⬅ новое
+  sources: AgentSourceRef[]
+  mcp_servers: AgentMcpRef[]   // ⬅ новое
 }
 
 // ---- Обновление (PATCH /agent/:uuid) ----
