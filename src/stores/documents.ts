@@ -41,17 +41,19 @@ export const useDocumentsStore = defineStore('documents', () => {
   }
 
   async function remove(groupId: string) {
-    const res = await documentsApi.remove(groupId)
-    // Удаляем из кэша деталей
-    delete details.value[groupId]
-    // Удаляем из списков всех коллекций
-    for (const key of Object.keys(bySource.value)) {
-      bySource.value[key] = bySource.value[key].filter(
-        (d) => d.group_id !== groupId,
-      )
+  const res = await documentsApi.remove(groupId)
+  delete details.value[groupId]
+
+  // Безопасная фильтрация: проверяем, что значение существует
+  for (const key of Object.keys(bySource.value)) {
+    const list = bySource.value[key]
+    if (list) {
+      bySource.value[key] = list.filter((d) => d.group_id !== groupId)
     }
-    return res
   }
+
+  return res
+}
 
   return {
     bySource,
