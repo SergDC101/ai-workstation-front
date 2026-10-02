@@ -8,15 +8,12 @@ import {
 } from '@vicons/ionicons5'
 import type { Permission } from '@/types/permission'
 
-interface AgentOption {
-  label: string
-  value: string
-}
+import type { SelectOption } from 'naive-ui'
 
 const props = defineProps<{
   title: string
   items: Permission[]
-  agents: AgentOption[]
+  agents: SelectOption[]
   showToken?: boolean
   variant?: 'primary' | 'neutral'
   /** Имя сервиса, к которому сейчас применяется изменение */

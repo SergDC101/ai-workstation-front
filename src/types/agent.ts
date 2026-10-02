@@ -78,3 +78,12 @@ export interface AgentDeleteResponse {
   message: string
   uuid: string
 }
+
+export interface UnlinkSourcesResponse {
+  status: string
+  message: string
+  agent_id: string
+  removed_count: number
+  removed_sources: string[]
+  not_linked: string[]
+}

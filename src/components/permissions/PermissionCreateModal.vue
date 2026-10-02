@@ -5,15 +5,12 @@ import {
 } from 'naive-ui'
 import { usePermissionsStore } from '@/stores/permissions'
 
-interface AgentOption {
-  label: string
-  value: string
-}
+import type { SelectOption } from 'naive-ui'
 
 const show = defineModel<boolean>('show', { required: true })
 
 const props = defineProps<{
-  agents: AgentOption[]
+  agents: SelectOption[] 
 }>()
 
 const emit = defineEmits<{
