@@ -10,9 +10,9 @@ services:
     ports:
       - "80:80"
     restart: always
-#     networks:
-#       - bucket_tebe_network
+    networks:
+      - ai_workstation_network
 
-# networks:
-#   bucket_tebe_network:
-#     driver: bridge
+networks:
+  ai_workstation_network:
+    driver: bridge
