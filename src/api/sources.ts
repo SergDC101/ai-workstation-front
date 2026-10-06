@@ -1,5 +1,5 @@
 import { apiClient } from './client'
-import type { Source, SourceCreatePayload } from '@/types/source'
+import type { Source, SourceCreatePayload, SourceDeleteResponse } from '@/types/source'
 
 export const sourcesApi = {
   async list(): Promise<Source[]> {
@@ -17,7 +17,8 @@ export const sourcesApi = {
     return data
   },
 
-  async remove(uuid: string): Promise<void> {
-    await apiClient.delete(`/source/${uuid}`)
+  async remove(uuid: string): Promise<SourceDeleteResponse> {
+    const { data } = await apiClient.delete<SourceDeleteResponse>(`/source/${uuid}`)
+    return data
   },
 }

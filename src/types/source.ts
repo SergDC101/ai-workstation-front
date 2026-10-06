@@ -9,3 +9,9 @@ export interface SourceCreatePayload {
   name: string
   model_id: string
 }
+
+export interface SourceDeleteResponse {
+  status: string
+  message: string
+  uuid: string
+}

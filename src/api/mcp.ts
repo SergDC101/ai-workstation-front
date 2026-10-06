@@ -4,6 +4,7 @@ import type {
   McpDetail,
   McpCreatePayload,
   McpCreateResponse,
+  McpDeleteResponse,
   McpLinkResponse,
   McpUnlinkResponse,
 } from '@/types/mcp'
@@ -29,11 +30,14 @@ export const mcpApi = {
     return data
   },
 
-  /** Привязать MCP-серверы к агенту */
-  async linkToAgent(
-    agentId: string,
-    mcpIds: string[],
-  ): Promise<McpLinkResponse> {
+  async remove(uuid: string): Promise<McpDeleteResponse> {
+    const { data } = await apiClient.delete<McpDeleteResponse>(
+      `/provider/mcp/${uuid}`,
+    )
+    return data
+  },
+
+  async linkToAgent(agentId: string, mcpIds: string[]): Promise<McpLinkResponse> {
     const { data } = await apiClient.post<McpLinkResponse>(
       '/provider/mcp/agent',
       mcpIds,
@@ -42,7 +46,6 @@ export const mcpApi = {
     return data
   },
 
-  /** Отвязать MCP-серверы от агента */
   async unlinkFromAgent(
     agentId: string,
     mcpIds: string[],

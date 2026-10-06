@@ -34,5 +34,12 @@ export const useMcpStore = defineStore('mcp', () => {
     return res
   }
 
-  return { items, details, loading, error, fetchAll, fetchDetail, create }
+  async function remove(uuid: string) {
+    const res = await mcpApi.remove(uuid)
+    items.value = items.value.filter((m) => m.uuid !== uuid)
+    delete details.value[uuid]
+    return res
+  }
+
+  return { items, details, loading, error, fetchAll, fetchDetail, create, remove }
 })

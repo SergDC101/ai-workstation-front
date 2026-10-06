@@ -3,15 +3,16 @@ import { onMounted, computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   NButton, NIcon, NSpin, NAlert, NCard, NTag, NEmpty, NCollapse,
-  NCollapseItem, NCode,
+  NCollapseItem, NPopconfirm, NSpace, useMessage,
 } from 'naive-ui'
 import {
-  ArrowBackOutline, ServerOutline, ConstructOutline,
+  ArrowBackOutline, ServerOutline, ConstructOutline, TrashOutline,
 } from '@vicons/ionicons5'
 import { useMcpStore } from '@/stores/mcp'
 
 const route = useRoute()
 const router = useRouter()
+const message = useMessage()
 const store = useMcpStore()
 
 const mcpUuid = computed(() => String(route.params.uuid))
@@ -19,6 +20,7 @@ const detail = computed(() => store.details[mcpUuid.value] ?? null)
 
 const loading = ref(false)
 const error = ref<string | null>(null)
+const deleting = ref(false)
 
 onMounted(async () => {
   loading.value = true
@@ -31,6 +33,20 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+async function handleDelete() {
+  if (!detail.value) return
+  deleting.value = true
+  try {
+    const res = await store.remove(mcpUuid.value)
+    message.success(res.message || 'MCP-сервер удалён')
+    router.push('/mcp')
+  } catch (e: any) {
+    message.error(e?.response?.data?.detail ?? 'Не удалось удалить MCP-сервер')
+  } finally {
+    deleting.value = false
+  }
+}
 
 const goBack = () => router.push('/mcp')
 </script>
@@ -45,6 +61,27 @@ const goBack = () => router.push('/mcp')
         </template>
         К списку MCP
       </n-button>
+
+      <n-space>
+        <n-popconfirm
+          v-if="detail"
+          @positive-click="handleDelete"
+        >
+          <template #trigger>
+            <n-button
+              type="error"
+              ghost
+              :loading="deleting"
+            >
+              <template #icon>
+                <n-icon><TrashOutline /></n-icon>
+              </template>
+              Удалить MCP
+            </n-button>
+          </template>
+          Удалить MCP-сервер «{{ detail.name }}»? Действие необратимо.
+        </n-popconfirm>
+      </n-space>
     </div>
 
     <!-- Ошибка -->
@@ -136,6 +173,7 @@ const goBack = () => router.push('/mcp')
 .mcp-detail__topbar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
 }
 

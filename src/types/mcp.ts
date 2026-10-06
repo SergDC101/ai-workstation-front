@@ -50,3 +50,9 @@ export interface McpUnlinkResponse {
   removed_servers: string[]
   not_linked: string[]
 }
+
+export interface McpDeleteResponse {
+  status: string
+  message: string
+  uuid: string
+}

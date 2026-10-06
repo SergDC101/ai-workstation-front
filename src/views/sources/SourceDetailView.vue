@@ -3,9 +3,12 @@ import { onMounted, computed, ref, h } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   NButton, NIcon, NEmpty, NSpin, NAlert, NDataTable, NTag,
+  NPopconfirm, NSpace, useMessage,
 } from 'naive-ui'
 import type { DataTableColumns } from 'naive-ui'
-import { AddOutline, ArrowBackOutline, DocumentTextOutline } from '@vicons/ionicons5'
+import {
+  AddOutline, ArrowBackOutline, DocumentTextOutline, TrashOutline,
+} from '@vicons/ionicons5'
 import { storeToRefs } from 'pinia'
 import { useDocumentsStore } from '@/stores/documents'
 import { useSourcesStore } from '@/stores/sources'
@@ -14,6 +17,7 @@ import DocumentUploadModal from '@/components/sources/DocumentUploadModal.vue'
 
 const route = useRoute()
 const router = useRouter()
+const message = useMessage()
 const sourceUuid = computed(() => String(route.params.uuid))
 
 const documentsStore = useDocumentsStore()
@@ -22,12 +26,13 @@ const sourcesStore = useSourcesStore()
 const { loading, error } = storeToRefs(documentsStore)
 const docs = computed(() => documentsStore.bySource[sourceUuid.value] ?? [])
 
-// Название коллекции берём из уже загруженного списка (если есть)
+// Название коллекции берём из уже загруженного списка
 const source = computed(() =>
   sourcesStore.items.find((s) => s.uuid === sourceUuid.value),
 )
 
 const showUpload = ref(false)
+const deleting = ref(false)
 
 onMounted(async () => {
   // Если пользователь зашёл напрямую — sources мог не загрузиться
@@ -73,12 +78,27 @@ function rowProps(row: DocumentItem) {
   }
 }
 
+// ---- Удаление коллекции ----
+async function handleDeleteSource() {
+  deleting.value = true
+  try {
+    const res = await sourcesStore.remove(sourceUuid.value)
+    message.success(res.message || 'Коллекция удалена')
+    router.push('/sources')
+  } catch (e: any) {
+    message.error(e?.response?.data?.detail ?? 'Не удалось удалить коллекцию')
+  } finally {
+    deleting.value = false
+  }
+}
+
 const goBack = () => router.push('/sources')
 </script>
 
 <template>
   <div class="source-detail">
-    <div class="source-detail__header">
+    <!-- Верхняя панель -->
+    <div class="source-detail__topbar">
       <n-button quaternary size="small" @click="goBack">
         <template #icon>
           <n-icon><ArrowBackOutline /></n-icon>
@@ -86,6 +106,30 @@ const goBack = () => router.push('/sources')
         К коллекциям
       </n-button>
 
+      <n-space>
+        <n-popconfirm
+          v-if="source"
+          @positive-click="handleDeleteSource"
+        >
+          <template #trigger>
+            <n-button
+              type="error"
+              ghost
+              :loading="deleting"
+            >
+              <template #icon>
+                <n-icon><TrashOutline /></n-icon>
+              </template>
+              Удалить коллекцию
+            </n-button>
+          </template>
+          Удалить коллекцию «{{ source.name }}»? Действие необратимо.
+        </n-popconfirm>
+      </n-space>
+    </div>
+
+    <!-- Заголовок и кнопка создания документа -->
+    <div class="source-detail__header">
       <div class="source-detail__title-row">
         <h2 class="source-detail__title">
           {{ source?.name ?? 'Коллекция' }}
@@ -103,14 +147,17 @@ const goBack = () => router.push('/sources')
       </div>
     </div>
 
+    <!-- Ошибка -->
     <n-alert v-if="error" type="error">
       {{ error }}
     </n-alert>
 
+    <!-- Загрузка -->
     <div v-if="loading" class="source-detail__loader">
       <n-spin size="large" />
     </div>
 
+    <!-- Пусто -->
     <n-empty
       v-else-if="docs.length === 0"
       description="В коллекции пока нет документов"
@@ -123,6 +170,7 @@ const goBack = () => router.push('/sources')
       </template>
     </n-empty>
 
+    <!-- Таблица документов -->
     <n-data-table
       v-else
       :columns="columns"
@@ -133,6 +181,7 @@ const goBack = () => router.push('/sources')
       size="medium"
     />
 
+    <!-- Модалка загрузки документа -->
     <DocumentUploadModal
       v-if="sourceUuid"
       v-model:show="showUpload"
@@ -149,6 +198,15 @@ const goBack = () => router.push('/sources')
   height: 100%;
 }
 
+/* Верхняя панель */
+.source-detail__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Заголовок */
 .source-detail__header {
   display: flex;
   flex-direction: column;

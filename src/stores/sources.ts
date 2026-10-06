@@ -29,9 +29,10 @@ export const useSourcesStore = defineStore('sources', () => {
   }
 
   async function remove(uuid: string) {
-    await sourcesApi.remove(uuid)
-    items.value = items.value.filter((s) => s.uuid !== uuid)
-  }
+  const res = await sourcesApi.remove(uuid)
+  items.value = items.value.filter((s) => s.uuid !== uuid)
+  return res
+}
 
   return { items, loading, error, fetchAll, create, remove }
 })
