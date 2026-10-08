@@ -1,24 +1,48 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-
-interface User {
-  id: number
-  name: string
-  email: string
-  avatar?: string
-}
+import { authApi } from '@/api/auth'
+import { authStorage } from '@/utils/authStorage'
+import type { CurrentUser } from '@/types/auth'
 
 export const useAuthStore = defineStore('auth', () => {
-  const user = ref<User | null>({
-    id: 1,
-    name: 'Иван Иванов',
-    email: 'ivan@example.com',
-    avatar: undefined,
-  })
+  const token = ref<string | null>(authStorage.getToken())
+  const user = ref<CurrentUser | null>(null)
+  const loading = ref(false)
+  const error = ref<string | null>(null)
 
-  const logout = () => {
-    user.value = null
+  const isAuthenticated = () => !!token.value
+
+  async function login(username: string, password: string) {
+    loading.value = true
+    error.value = null
+    try {
+      const res = await authApi.login(username, password)
+      token.value = res.access_token
+      authStorage.setToken(res.access_token)
+      // Подгружаем пользователя (если эндпоинт есть)
+      await fetchMe().catch(() => {})
+    } catch (e: any) {
+      error.value =
+        e?.response?.data?.detail ?? 'Неверный логин или пароль'
+      throw e
+    } finally {
+      loading.value = false
+    }
   }
 
-  return { user, logout }
+  async function fetchMe() {
+    try {
+      user.value = await authApi.me()
+    } catch {
+      user.value = null
+    }
+  }
+
+  function logout() {
+    token.value = null
+    user.value = null
+    authStorage.clear()
+  }
+
+  return { token, user, loading, error, isAuthenticated, login, fetchMe, logout }
 })

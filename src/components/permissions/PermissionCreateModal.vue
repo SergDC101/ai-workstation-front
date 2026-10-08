@@ -3,14 +3,14 @@ import { ref, computed, watch } from 'vue'
 import {
   NModal, NForm, NFormItem, NInput, NSelect, NButton, NSpace, useMessage,
 } from 'naive-ui'
-import { usePermissionsStore } from '@/stores/permissions'
-
 import type { SelectOption } from 'naive-ui'
+import { usePermissionsStore } from '@/stores/permissions'
 
 const show = defineModel<boolean>('show', { required: true })
 
 const props = defineProps<{
-  agents: SelectOption[] 
+  agents: SelectOption[]
+  clients: SelectOption[]
 }>()
 
 const emit = defineEmits<{
@@ -23,29 +23,33 @@ const store = usePermissionsStore()
 const form = ref({
   name: '',
   agentId: null as string | null,
+  clientId: null as string | null,
 })
 
 const submitting = ref(false)
 
-// Сброс при открытии
 watch(show, (val) => {
   if (val) {
-    form.value = { name: '', agentId: null }
+    form.value = { name: '', agentId: null, clientId: null }
     submitting.value = false
   }
 })
 
 const canSubmit = computed(
-  () => form.value.name.trim().length > 0 && form.value.agentId !== null,
+  () =>
+    form.value.name.trim().length > 0 &&
+    form.value.agentId !== null &&
+    form.value.clientId !== null,
 )
 
 async function handleSubmit() {
-  if (!canSubmit.value || !form.value.agentId) return
+  if (!canSubmit.value || !form.value.agentId || !form.value.clientId) return
   submitting.value = true
   try {
     const res = await store.create(
       form.value.name.trim(),
       form.value.agentId,
+      { clientId: form.value.clientId },
     )
     message.success(res.message || 'Сервис добавлен')
     emit('created')
@@ -76,8 +80,17 @@ function handleCancel() {
       <n-form-item label="Название сервиса">
         <n-input
           v-model:value="form.name"
-          placeholder="Например, Telegram Bot"
+          placeholder="Например, nacta_survey"
           autofocus
+        />
+      </n-form-item>
+
+      <n-form-item label="Клиент">
+        <n-select
+          v-model:value="form.clientId"
+          :options="props.clients"
+          placeholder="Выберите клиента"
+          filterable
         />
       </n-form-item>
 

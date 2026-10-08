@@ -28,9 +28,9 @@ export const usePermissionsStore = defineStore('permissions', () => {
   async function create(
     name: string,
     agentId: string,
-    chatwootToken?: string,
+    options?: { chatwootToken?: string; clientId?: string },
   ) {
-    const res = await permissionsApi.create(name, agentId, chatwootToken)
+    const res = await permissionsApi.create(name, agentId, options)
     await fetchAll().catch(() => {})
     return res
   }

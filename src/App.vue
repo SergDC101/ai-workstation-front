@@ -1,5 +1,19 @@
 <script setup lang="ts">
-import { NConfigProvider, NMessageProvider, NDialogProvider, NNotificationProvider, ruRU, dateRuRU } from 'naive-ui'
+import { onMounted } from 'vue'
+import {
+  NConfigProvider, NMessageProvider, NDialogProvider,
+  NNotificationProvider, ruRU, dateRuRU,
+} from 'naive-ui'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+
+onMounted(() => {
+  // Если есть токен, но нет данных юзера — подгружаем
+  if (auth.isAuthenticated() && !auth.user) {
+    auth.fetchMe().catch(() => {})
+  }
+})
 </script>
 
 <template>

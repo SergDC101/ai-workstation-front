@@ -4,6 +4,7 @@ import { NSpin, NAlert, NIcon, NButton, useMessage } from 'naive-ui'
 import { AddOutline } from '@vicons/ionicons5'
 import { usePermissionsStore } from '@/stores/permissions'
 import { useAgentsStore } from '@/stores/agents'
+import { useClientsStore } from '@/stores/clients'
 import type { Permission } from '@/types/permission'
 import PermissionTable from '@/components/permissions/PermissionTable.vue'
 import PermissionCreateModal from '@/components/permissions/PermissionCreateModal.vue'
@@ -11,6 +12,7 @@ import PermissionCreateModal from '@/components/permissions/PermissionCreateModa
 const message = useMessage()
 const permissionsStore = usePermissionsStore()
 const agentsStore = useAgentsStore()
+const clientsStore = useClientsStore()
 
 const selection = ref<Record<string, string | null>>({})
 const originalSelection = ref<Record<string, string | null>>({})
@@ -23,6 +25,9 @@ onMounted(async () => {
     permissionsStore.fetchAll().catch(() => {}),
     agentsStore.items.length === 0
       ? agentsStore.fetchAll().catch(() => {})
+      : Promise.resolve(),
+    clientsStore.items.length === 0
+      ? clientsStore.fetchAll().catch(() => {})
       : Promise.resolve(),
   ])
   initSelection()
@@ -50,10 +55,14 @@ const agentOptions = computed(() =>
   agentsStore.items.map((a) => ({ label: a.name, value: a.uuid })),
 )
 
+const clientOptions = computed(() =>
+  clientsStore.items.map((c) => ({ label: c.name, value: c.uuid })),
+)
+
 /**
- * Применить изменение селекта.
- * — Если есть existing external_token → PATCH (обновить привязку)
- * — Если нет → POST (создать новую связь)
+ * Применить изменение агента.
+ * — есть external_token → PATCH
+ * — нет → POST с chatwoot_token (chatwoot) или без доп. параметров (other)
  */
 async function handleApply(perm: Permission, variant: 'chatwoot' | 'other') {
   const agentId = selection.value[perm.name]
@@ -67,11 +76,9 @@ async function handleApply(perm: Permission, variant: 'chatwoot' | 'other') {
 
   try {
     if (existingToken) {
-      // Есть привязка — обновляем через PATCH
       const res = await permissionsStore.update(agentId, existingToken)
       message.success(res.message || 'Разрешение обновлено')
     } else {
-      // Нет привязки — создаём новую
       if (variant === 'chatwoot') {
         if (!perm.token_chatwoot) {
           message.error('У сервиса нет chatwoot_token')
@@ -80,15 +87,20 @@ async function handleApply(perm: Permission, variant: 'chatwoot' | 'other') {
         const res = await permissionsStore.create(
           perm.name,
           agentId,
-          perm.token_chatwoot,
+          { chatwootToken: perm.token_chatwoot },
         )
         message.success(res.message || 'Агент привязан к сервису')
       } else {
-        const res = await permissionsStore.create(perm.name, agentId)
+        // Other: клиент уже известен из самой записи, отправляем его id
+        const clientId = perm.client_uuid ?? perm.client_id
+        const res = await permissionsStore.create(
+          perm.name,
+          agentId,
+          clientId ? { clientId } : undefined,
+        )
         message.success(res.message || 'Разрешение создано')
       }
     }
-    // Пересобираем selection и original
     initSelection()
   } catch (e: any) {
     message.error(e?.response?.data?.detail ?? 'Не удалось сохранить изменения')
@@ -139,28 +151,29 @@ function openCreateOther() {
     </div>
 
     <template v-else>
-      <!-- === Chatwoot: без кнопки «Добавить» === -->
+      <!-- === Chatwoot === -->
       <PermissionTable
         title="Chatwoot"
         variant="primary"
         :items="permissionsStore.chatwoot"
         :agents="agentOptions"
         :show-token="true"
+        :applying="applying"
         :selection="selection"
         :original-selection="originalSelection"
-        :applying="applying"
         @update:selection="(v) => (selection = v)"
         @apply="(p) => handleApply(p, 'chatwoot')"
         @remove="handleRemove"
       />
 
-      <!-- === Другие: с кнопкой «Добавить» === -->
+      <!-- === Другие === -->
       <PermissionTable
         title="Другие"
         variant="neutral"
         :items="permissionsStore.other"
         :agents="agentOptions"
         :show-token="false"
+        :applying="applying"
         :selection="selection"
         :original-selection="originalSelection"
         @update:selection="(v) => (selection = v)"
@@ -182,6 +195,7 @@ function openCreateOther() {
     <PermissionCreateModal
       v-model:show="showCreate"
       :agents="agentOptions"
+      :clients="clientOptions"
       @created="handleCreated"
     />
   </div>

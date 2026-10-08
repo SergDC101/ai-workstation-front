@@ -15,10 +15,18 @@ export const permissionsApi = {
   async create(
     name: string,
     agentId: string,
-    chatwootToken?: string,
+    options?: {
+      chatwootToken?: string
+      clientId?: string
+    },
   ): Promise<PermissionCreateResponse> {
-    const params: Record<string, string> = { agent_id: agentId, name }
-    if (chatwootToken) params.chatwoot_token = chatwootToken
+    const params: Record<string, string> = {
+      agent_id: agentId,
+      name,
+    }
+    if (options?.chatwootToken) params.chatwoot_token = options.chatwootToken
+    if (options?.clientId) params.uuid_client = options.clientId
+
     const { data } = await apiClient.post<PermissionCreateResponse>(
       '/permission/',
       null,
@@ -27,7 +35,6 @@ export const permissionsApi = {
     return data
   },
 
-  /** Обновить привязку агента у существующей связи */
   async update(
     agentId: string,
     externalToken: string,

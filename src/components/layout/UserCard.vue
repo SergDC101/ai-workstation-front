@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { NAvatar, NIcon, NButton, NTooltip } from 'naive-ui'
 import { SettingsOutline, LogOutOutline } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
@@ -6,6 +7,15 @@ import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
+
+const displayName = computed(() => {
+  if (auth.user?.email) return auth.user.email.split('@')[0]
+  return 'Пользователь'
+})
+
+const avatarText = computed(() =>
+  displayName.value.charAt(0).toUpperCase(),
+)
 
 const handleLogout = () => {
   auth.logout()
@@ -16,16 +26,11 @@ const handleLogout = () => {
 <template>
   <div class="user-card">
     <div class="user-card__info">
-      <n-avatar
-        round
-        :size="40"
-        :src="auth.user?.avatar"
-        fallback-src="https://via.placeholder.com/40"
-      >
-        {{ auth.user?.name?.charAt(0)?.toUpperCase() ?? 'U' }}
+      <n-avatar round :size="40">
+        {{ avatarText }}
       </n-avatar>
-      <div class="user-card__name" :title="auth.user?.name">
-        {{ auth.user?.name ?? 'Пользователь' }}
+      <div class="user-card__name" :title="displayName">
+        {{ displayName }}
       </div>
     </div>
 

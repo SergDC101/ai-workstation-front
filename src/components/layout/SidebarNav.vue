@@ -6,6 +6,7 @@ import {
   LockClosedOutline,
   DocumentTextOutline,
   ExtensionPuzzleOutline,
+  PersonOutline,
 } from '@vicons/ionicons5'
 
 const route = useRoute()
@@ -15,6 +16,7 @@ const items = [
   { name: 'permissions', label: 'Права',     icon: LockClosedOutline,       to: '/permissions' },
   { name: 'documents',   label: 'Документы', icon: DocumentTextOutline,     to: '/sources' },
   { name: 'mcp',         label: 'MCP',       icon: ExtensionPuzzleOutline,  to: '/mcp' },
+  { name: 'clients',     label: 'Клиенты',   icon: PersonOutline,           to: '/clients' },
 ]
 
 const isActive = (path: string) => route.path.startsWith(path)

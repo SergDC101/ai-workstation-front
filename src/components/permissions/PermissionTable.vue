@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import {
-  NSelect, NButton, NIcon, NTag, NTooltip, NPopconfirm, useMessage,
+  NButton, NIcon, NTag, NTooltip, NPopconfirm, NSelect, useMessage,
 } from 'naive-ui'
+import type { SelectOption } from 'naive-ui'
 import {
   CheckmarkOutline, CopyOutline, TrashOutline,
 } from '@vicons/ionicons5'
 import type { Permission } from '@/types/permission'
-
-import type { SelectOption } from 'naive-ui'
 
 const props = defineProps<{
   title: string
@@ -16,7 +15,6 @@ const props = defineProps<{
   agents: SelectOption[]
   showToken?: boolean
   variant?: 'primary' | 'neutral'
-  /** Имя сервиса, к которому сейчас применяется изменение */
   applying?: string | null
   selection: Record<string, string | null>
   originalSelection: Record<string, string | null>
@@ -81,6 +79,7 @@ async function copyToken(token: string) {
       <!-- Header -->
       <div class="row row--header">
         <div class="cell cell--name">Внешний сервис</div>
+        <div class="cell cell--client">Клиент</div>
         <div class="cell cell--agent">Агент</div>
         <div class="cell cell--token">External token</div>
         <div class="cell cell--action"></div>
@@ -97,7 +96,14 @@ async function copyToken(token: string) {
           <span class="perm-name" :title="perm.name">{{ perm.name }}</span>
         </div>
 
-        <!-- Селектор агента -->
+        <!-- Клиент (только чтение) -->
+        <div class="cell cell--client">
+          <span class="client-name" :title="perm.client_name ?? '—'">
+            {{ perm.client_name ?? '—' }}
+          </span>
+        </div>
+
+        <!-- Агент -->
         <div class="cell cell--agent">
           <n-select
             :value="selection[perm.name] ?? null"
@@ -138,7 +144,7 @@ async function copyToken(token: string) {
           <span v-else class="token-empty">—</span>
         </div>
 
-        <!-- Действия строки -->
+        <!-- Действия -->
         <div class="cell cell--action">
           <transition name="fade">
             <n-button
@@ -256,8 +262,9 @@ async function copyToken(token: string) {
   display: grid;
   grid-template-columns:
     minmax(180px, 1fr)
+    minmax(160px, 1fr)
+    minmax(200px, 1fr)
     minmax(220px, 1.2fr)
-    minmax(240px, 1.4fr)
     160px;
   gap: 16px;
   align-items: center;
@@ -298,6 +305,17 @@ async function copyToken(token: string) {
 }
 
 .perm-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell--client {
+  font-size: 14px;
+  color: #374151;
+}
+
+.client-name {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -349,11 +367,13 @@ async function copyToken(token: string) {
   opacity: 0;
 }
 
-@media (max-width: 1024px) {
+/* Адаптив */
+@media (max-width: 1280px) {
   .row {
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
       'name action'
+      'client client'
       'agent agent'
       'token token';
     row-gap: 8px;
@@ -362,6 +382,7 @@ async function copyToken(token: string) {
     display: none;
   }
   .cell--name { grid-area: name; }
+  .cell--client { grid-area: client; }
   .cell--agent { grid-area: agent; }
   .cell--token { grid-area: token; }
   .cell--action { grid-area: action; }
