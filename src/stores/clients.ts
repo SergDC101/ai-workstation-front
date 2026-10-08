@@ -40,19 +40,23 @@ export const useClientsStore = defineStore('clients', () => {
    * 2) PATCH /clients/:uuid с { auth_token: newUuid }
    */
   async function regenerateToken(uuid: string) {
-    const newToken = generateUuid()
-    const res = await clientsApi.update(uuid, { auth_token: newToken })
-    // Локально обновляем, чтобы не ждать fetchAll
-    const idx = items.value.findIndex((c) => c.uuid === uuid)
-    if (idx !== -1) {
+  const newToken = generateUuid()
+  const res = await clientsApi.update(uuid, { auth_token: newToken })
+
+  const idx = items.value.findIndex((c) => c.uuid === uuid)
+  if (idx !== -1) {
+    const current = items.value[idx]
+    if (current) {
       items.value[idx] = {
-        ...items.value[idx],
+        ...current,
         auth_token: res.auth_token,
         date_update: res.date_update,
       }
     }
-    return res
   }
+
+  return res
+}
 
   async function remove(uuid: string) {
     const res = await clientsApi.remove(uuid)

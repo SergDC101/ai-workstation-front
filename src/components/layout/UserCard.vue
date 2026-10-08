@@ -9,13 +9,18 @@ const auth = useAuthStore()
 const router = useRouter()
 
 const displayName = computed(() => {
-  if (auth.user?.email) return auth.user.email.split('@')[0]
+  const email = auth.user?.email
+  if (email) {
+    const name = email.split('@')[0]
+    if (name) return name
+  }
   return 'Пользователь'
 })
 
-const avatarText = computed(() =>
-  displayName.value.charAt(0).toUpperCase(),
-)
+const avatarText = computed(() => {
+  const name = displayName.value ?? 'П'
+  return name.charAt(0).toUpperCase()
+})
 
 const handleLogout = () => {
   auth.logout()
