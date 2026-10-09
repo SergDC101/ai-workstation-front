@@ -47,7 +47,7 @@ async function handleSubmit() {
       <div class="login-card__brand">
         <div class="login-card__logo">
           <svg width="40" height="40" viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="8" fill="#4F46E5" />
+            <rect width="32" height="32" rx="8" fill="#F97316" />
             <path
               d="M10 21V11h3l3 6 3-6h3v10h-2.4v-5.8l-2.6 5.2h-2l-2.6-5.2V21H10z"
               fill="#fff"
@@ -111,7 +111,7 @@ async function handleSubmit() {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+  background: linear-gradient(135deg, #FFF7ED 0%, #f5f3ff 100%);
   padding: 20px;
 }
 

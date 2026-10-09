@@ -98,7 +98,7 @@ const goBack = () => router.push('/mcp')
       <n-card class="mcp-detail__info" size="small">
         <div class="mcp-detail__header">
           <div class="mcp-detail__icon">
-            <n-icon :size="28" color="#4f46e5"><ServerOutline /></n-icon>
+            <n-icon :size="28" color="#F97316"><ServerOutline /></n-icon>
           </div>
           <div class="mcp-detail__meta">
             <h2 class="mcp-detail__name">{{ detail.name }}</h2>
@@ -116,7 +116,7 @@ const goBack = () => router.push('/mcp')
       <!-- Инструменты -->
       <div class="mcp-detail__tools">
         <div class="tools-header">
-          <n-icon :size="20" color="#4f46e5"><ConstructOutline /></n-icon>
+          <n-icon :size="20" color="#F97316"><ConstructOutline /></n-icon>
           <h3 class="tools-title">Инструменты</h3>
         </div>
 
@@ -201,7 +201,7 @@ const goBack = () => router.push('/mcp')
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+  background: linear-gradient(135deg, #FFF7ED 0%, #f5f3ff 100%);
   border-radius: 12px;
 }
 
@@ -272,7 +272,7 @@ const goBack = () => router.push('/mcp')
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 14px;
   font-weight: 700;
-  color: #4338ca;
+  color: #EA580C;
 }
 
 .tool-desc {

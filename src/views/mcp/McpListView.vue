@@ -8,6 +8,7 @@ import { AddOutline, ServerOutline } from '@vicons/ionicons5'
 import { useMcpStore } from '@/stores/mcp'
 import { storeToRefs } from 'pinia'
 import McpCreateModal from '@/components/mcp/McpCreateModal.vue'
+import CardPattern from '@/components/ui/CardPattern.vue'
 
 const router = useRouter()
 const store = useMcpStore()
@@ -62,7 +63,10 @@ function openMcp(uuid: string) {
         @click="openMcp(mcp.uuid)"
       >
         <div class="mcp-card__icon">
-          <n-icon :size="32" color="#6366f1"><ServerOutline /></n-icon>
+          <CardPattern :seed="mcp.uuid" prefix="mcp" :height="48" />
+          <n-icon :size="26" color="#ffffff" class="mcp-card__icon-glyph">
+            <ServerOutline />
+          </n-icon>
         </div>
 
         <div class="mcp-card__body">
@@ -135,19 +139,27 @@ function openMcp(uuid: string) {
 
 .mcp-card:hover {
   border-color: #c7d2fe;
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.06);
-  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.10);
+  transform: translateY(-2px);
 }
 
+/* Иконка с динамическим градиентом */
 .mcp-card__icon {
+  position: relative;
   flex-shrink: 0;
   width: 48px;
   height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
   border-radius: 10px;
+  overflow: hidden;
+}
+
+.mcp-card__icon-glyph {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
 .mcp-card__body {

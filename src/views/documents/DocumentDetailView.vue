@@ -115,7 +115,7 @@ const splitLabel = computed(() => {
       <!-- Информация -->
       <n-card class="doc-detail__info" size="small">
         <div class="doc-detail__header">
-          <n-icon :size="28" color="#4f46e5"><DocumentTextOutline /></n-icon>
+          <n-icon :size="28" color="#F97316"><DocumentTextOutline /></n-icon>
           <div>
             <h2 class="doc-detail__name">{{ detail.name }}</h2>
             <div class="doc-detail__tags">

@@ -224,12 +224,12 @@ async function copyToken(token: string) {
 }
 
 .perm-table__titlebar--primary {
-  background: linear-gradient(90deg, #eef2ff 0%, #f5f3ff 100%);
-  border-color: #c7d2fe;
+  background: linear-gradient(90deg, #EFF6FF 0%, #DBEAFE 100%);
+  border-color: #BFDBFE;
 }
 
 .perm-table__titlebar--primary .perm-table__title {
-  color: #4338ca;
+  color: #1E40AF;
 }
 
 .perm-table__titlebar--neutral {

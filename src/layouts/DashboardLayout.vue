@@ -29,15 +29,40 @@ import AppHeader from '@/components/layout/AppHeader.vue'
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f5f6fa;
 }
 
 .dashboard-body {
+  position: relative;
   flex: 1;
   display: flex;
   gap: 16px;
   padding: 16px;
-  min-height: 0; /* важно для внутреннего скролла */
+  min-height: 0;
+  overflow: hidden;
+
+  background-color: #fffbf6;
+  background-image:
+    radial-gradient(circle at 10% 10%, rgba(249, 115, 22, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 90% 15%, rgba(234, 88, 12, 0.07) 0%, transparent 45%),
+    radial-gradient(circle at 80% 90%, rgba(251, 146, 60, 0.09) 0%, transparent 45%),
+    radial-gradient(circle at 15% 90%, rgba(253, 186, 116, 0.12) 0%, transparent 42%);
+}
+
+.dashboard-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(rgba(249, 115, 22, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.dashboard-sidebar,
+.dashboard-content {
+  position: relative;
+  z-index: 1;
 }
 
 .dashboard-sidebar {
@@ -62,11 +87,14 @@ import AppHeader from '@/components/layout/AppHeader.vue'
 
 .dashboard-content {
   flex: 1;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-radius: 12px;
   padding: 24px;
   overflow-y: auto;
   min-width: 0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.6);
 }
 </style>

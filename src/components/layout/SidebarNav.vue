@@ -68,8 +68,8 @@ const isActive = (path: string) => route.path.startsWith(path)
 }
 
 .sidebar-nav__item--active {
-  background: #eef2ff;
-  color: #4f46e5;
+  background: #FFF7ED;
+  color: #F97316;
 }
 
 .sidebar-nav__icon {

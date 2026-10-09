@@ -343,7 +343,7 @@ function handleCancel() {
               :checked="selectedSourceIds.includes(src.uuid)"
               @update:checked="(v: boolean) => toggleSource(src.uuid, v)"
             />
-            <n-icon :size="18" color="#6366f1"><FolderOpenOutline /></n-icon>
+            <n-icon :size="18" color="#fb923c"><FolderOpenOutline /></n-icon>
             <div class="source-row__meta">
               <div class="source-row__name">{{ src.name }}</div>
               <div class="source-row__sub">{{ src.provider }} · {{ src.model }}</div>
@@ -438,7 +438,7 @@ function handleCancel() {
 }
 
 .step--active {
-  color: #4f46e5;
+  color: #F97316;
 }
 
 .step__num {
@@ -456,7 +456,7 @@ function handleCancel() {
 }
 
 .step--active .step__num {
-  background: #4f46e5;
+  background: #F97316;
   color: #fff;
 }
 
@@ -469,7 +469,7 @@ function handleCancel() {
   min-width: 20px;
 }
 .step__line--active {
-  background: #4f46e5;
+  background: #F97316;
 }
 
 /* ---- Тело ---- */
@@ -540,13 +540,13 @@ function handleCancel() {
 }
 
 .source-row:hover {
-  border-color: #c7d2fe;
+  border-color: #FED7AA;
   background: #fafaff;
 }
 
 .source-row--selected {
-  border-color: #4f46e5;
-  background: #eef2ff;
+  border-color: #F97316;
+  background: #FFF7ED;
 }
 
 .source-row__meta {

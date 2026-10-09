@@ -512,7 +512,7 @@ const goBack = () => router.push('/agents')
                     class="source-row source-row--linked"
                   >
                     <n-icon :size="18" color="#10b981"><CheckmarkCircleOutline /></n-icon>
-                    <n-icon :size="18" color="#6366f1"><FolderOpenOutline /></n-icon>
+                    <n-icon :size="18" color="#fb923c"><FolderOpenOutline /></n-icon>
                     <div class="source-row__meta">
                       <div class="source-row__name">{{ src.name }}</div>
                       <div class="source-row__sub">{{ src.provider }} · {{ src.model }}</div>
@@ -552,7 +552,7 @@ const goBack = () => router.push('/agents')
                       :checked="selectedNewSourceIds.includes(src.uuid)"
                       @update:checked="(v: boolean) => toggleNewSource(src.uuid, v)"
                     />
-                    <n-icon :size="18" color="#6366f1"><FolderOpenOutline /></n-icon>
+                    <n-icon :size="18" color="#fb923c"><FolderOpenOutline /></n-icon>
                     <div class="source-row__meta">
                       <div class="source-row__name">{{ src.name }}</div>
                       <div class="source-row__sub">{{ src.provider }} · {{ src.model }}</div>
@@ -621,7 +621,7 @@ const goBack = () => router.push('/agents')
                     class="source-row source-row--linked"
                   >
                     <n-icon :size="18" color="#10b981"><CheckmarkCircleOutline /></n-icon>
-                    <n-icon :size="18" color="#6366f1"><ServerOutline /></n-icon>
+                    <n-icon :size="18" color="#fb923c"><ServerOutline /></n-icon>
                     <div class="source-row__meta">
                       <div class="source-row__name">{{ mcp.name }}</div>
                       <div class="source-row__sub">{{ mcp.url }}</div>
@@ -661,7 +661,7 @@ const goBack = () => router.push('/agents')
                       :checked="selectedNewMcpIds.includes(mcp.uuid)"
                       @update:checked="(v: boolean) => toggleNewMcp(mcp.uuid, v)"
                     />
-                    <n-icon :size="18" color="#6366f1"><ServerOutline /></n-icon>
+                    <n-icon :size="18" color="#fb923c"><ServerOutline /></n-icon>
                     <div class="source-row__meta">
                       <div class="source-row__name">{{ mcp.name }}</div>
                       <div class="source-row__sub">{{ mcp.url }}</div>
@@ -851,13 +851,13 @@ const goBack = () => router.push('/agents')
 }
 
 .source-row:hover {
-  border-color: #c7d2fe;
+  border-color: #FED7AA;
   background: #fafaff;
 }
 
 .source-row--selected {
-  border-color: #4f46e5;
-  background: #eef2ff;
+  border-color: #F97316;
+  background: #FFF7ED;
 }
 
 .source-row--linked {

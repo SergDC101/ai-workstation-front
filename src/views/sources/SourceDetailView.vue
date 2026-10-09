@@ -50,7 +50,7 @@ const columns: DataTableColumns<DocumentItem> = [
     ellipsis: { tooltip: true },
     render(row) {
       return h('div', { class: 'doc-name' }, [
-        h(NIcon, { size: 18, color: '#6366f1' }, { default: () => h(DocumentTextOutline) }),
+        h(NIcon, { size: 18, color: '#fb923c' }, { default: () => h(DocumentTextOutline) }),
         h('span', row.name),
       ])
     },

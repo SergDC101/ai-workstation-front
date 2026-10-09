@@ -166,7 +166,7 @@ function handleClose() {
         >
           <n-upload-dragger>
             <div class="dragger">
-              <n-icon :size="42" color="#6366f1"><CloudUploadOutline /></n-icon>
+              <n-icon :size="42" color="#fb923c"><CloudUploadOutline /></n-icon>
               <n-text style="margin-top: 8px; font-weight: 600;">
                 Перетащите файл сюда или нажмите для выбора
               </n-text>
@@ -179,7 +179,7 @@ function handleClose() {
 
         <!-- Плашка выбранного файла -->
         <div v-else class="file-chip">
-          <n-icon :size="20" color="#4f46e5"><DocumentOutline /></n-icon>
+          <n-icon :size="20" color="#F97316"><DocumentOutline /></n-icon>
           <div class="file-chip__meta">
             <div class="file-chip__name" :title="selectedFile?.name">
               {{ selectedFile?.name }}

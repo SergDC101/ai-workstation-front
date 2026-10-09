@@ -2,6 +2,7 @@
 import type { Source } from '@/types/source'
 import { NIcon } from 'naive-ui'
 import { FolderOpenOutline } from '@vicons/ionicons5'
+import CardPattern from '@/components/ui/CardPattern.vue'
 
 defineProps<{
   source: Source
@@ -15,10 +16,12 @@ defineEmits<{
 <template>
   <div class="source-card" @click="$emit('click')">
     <div class="source-card__image">
-      <n-icon :size="44" color="#6366f1">
+      <CardPattern :seed="source.uuid" prefix="source" />
+      <n-icon :size="44" color="#ffffff" class="source-card__icon">
         <FolderOpenOutline />
       </n-icon>
     </div>
+
     <div class="source-card__body">
       <div class="source-card__name" :title="source.name">{{ source.name }}</div>
       <div class="source-card__meta">
@@ -43,17 +46,24 @@ defineEmits<{
 }
 
 .source-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   border-color: #c7d2fe;
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.08);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
 }
 
 .source-card__image {
+  position: relative;
   aspect-ratio: 16 / 10;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+  overflow: hidden;
+}
+
+.source-card__icon {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
 }
 
 .source-card__body {
