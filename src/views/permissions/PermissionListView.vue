@@ -87,7 +87,10 @@ async function handleApply(perm: Permission, variant: 'chatwoot' | 'other') {
         const res = await permissionsStore.create(
           perm.name,
           agentId,
-          { chatwootToken: perm.token_chatwoot },
+          {
+            chatwootToken: perm.token_chatwoot,
+            clientId: perm.client_uuid ?? perm.client_id ?? undefined,  // ← добавить
+          },
         )
         message.success(res.message || 'Агент привязан к сервису')
       } else {
